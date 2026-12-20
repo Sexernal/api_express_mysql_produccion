@@ -1,72 +1,37 @@
-# 🚀 Instalación Rápida
+# Local development
 
-## Pasos para ejecutar la aplicación:
+[Leer en español](INSTALL.es.md) · [Back to project](README.md)
 
-### 1. Instalar dependencias
+To review the reporting logic without a server, start with the [standalone SQL example](docs/report-example.md).
 
-```bash
-npm install
-```
+## Prerequisites
 
-### 2. Configurar MySQL
+Use Node.js, npm and an isolated MySQL database that contains synthetic records. [docs/database.sql](docs/database.sql) sets up an earlier user module. It does not supply the veterinary schema. Do not import that file into an existing database as an upgrade.
 
-```sql
--- Conectarse a MySQL como root
-mysql -u root -p
+The complete app needs compatible tables for owners, pets, appointments, medical records, billing, staff permissions and other modules. The repository does not include a complete migration or demo accounts.
 
--- Crear la base de datos
-CREATE DATABASE usuarios_db;
+## Configuration
 
--- Ejecutar el script completo
-SOURCE docs/database.sql;
-```
+1. Clone the repository and install its dependencies.
 
-### 3. Configurar variables de entorno
+   ```sh
+   git clone https://github.com/Sexernal/api_express_mysql_produccion.git
+   cd api_express_mysql_produccion
+   npm install
+   ```
 
-Editar el archivo `.env` con tus credenciales de MySQL:
+2. Provide development-only values in an untracked `.env` in the project root. See [database configuration](config/database.js) and [application entry point](app.js).
 
-```env
-DB_HOST=localhost
-DB_PORT=3306
-DB_USER=root
-DB_PASSWORD=tu_password_aqui
-DB_NAME=usuarios_db
-```
+   | Component | Settings |
+   | --- | --- |
+   | Database | `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` |
+   | Server | `PORT` (default 3000), `API_PREFIX` (default `/api/v1`) |
+   | Authentication | `JWT_SECRET`, `JWT_EXPIRES_IN`, `MASTER_PASSWORD` |
+   | Email | `EMAIL_USER`, `EMAIL_APP_PASSWORD` |
+   | Media uploads | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` |
 
-### 4. Ejecutar la aplicación
+3. Use test services and synthetic recipients only. Starting the server also starts the [reminder job](jobs/recordatoriosJob.js).
 
-```bash
-# Desarrollo (con auto-reload)
-npm run dev
+4. Start the server with `npm run dev` or `npm start`. With the default port, open `http://localhost:3000/health`. Inspect `services.database` to check the database connection. A working connection alone does not verify the schema.
 
-# O en modo producción
-npm start
-```
-
-### 5. Probar la API
-
-Abre tu navegador en: http://localhost:3000
-
-### 6. Endpoints disponibles:
-
-- `GET /` - Información de la API
-- `GET /health` - Estado de la aplicación
-- `GET /docs` - Documentación
-- `GET /api/v1/users` - Lista de usuarios
-- `POST /api/v1/users` - Crear usuario
-- `PUT /api/v1/users/:id` - Actualizar usuario
-- `DELETE /api/v1/users/:id` - Eliminar usuario
-
-### 7. Ejemplo de creación de usuario:
-
-```bash
-curl -X POST http://localhost:3000/api/v1/users \
-  -H "Content-Type: application/json" \
-  -d '{
-    "nombre": "Juan Pérez",
-    "email": "juan@ejemplo.com",
-    "telefono": "+1234567890"
-  }'
-```
-
-¡Listo! Tu API REST está funcionando. 🎉
+The project has no configured automated test suite. The checks in the documentation are manual examples.
